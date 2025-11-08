@@ -56,7 +56,7 @@ DECLARE
   synced_count INTEGER;
 BEGIN
   SELECT COUNT(*) INTO synced_count FROM public.users;
-  RAISE NOTICE ' Đã sync xong! Tổng số users trong public.users: %', synced_count;
+  RAISE NOTICE '✅ Đã sync xong! Tổng số users trong public.users: %', synced_count;
 END $$;
 
 -- ========================================
@@ -88,7 +88,7 @@ BEGIN
   )
   ON CONFLICT (id) DO NOTHING;  -- Tránh lỗi nếu đã tồn tại
   
-  RAISE NOTICE ' Đã tạo user mới trong public.users: %', NEW.email;
+  RAISE NOTICE '✅ Đã tạo user mới trong public.users: %', NEW.email;
   
   RETURN NEW;
 END;
@@ -109,7 +109,7 @@ CREATE TRIGGER on_auth_user_created
 
 DO $$
 BEGIN
-  RAISE NOTICE ' Đã tạo trigger on_auth_user_created';
+  RAISE NOTICE '✅ Đã tạo trigger on_auth_user_created';
 END $$;
 
 -- ========================================
@@ -126,7 +126,7 @@ BEGIN
     full_name = COALESCE(NEW.raw_user_meta_data->>'full_name', full_name)
   WHERE id = NEW.id::text;
   
-  RAISE NOTICE ' Đã cập nhật user trong public.users: %', NEW.email;
+  RAISE NOTICE '✅ Đã cập nhật user trong public.users: %', NEW.email;
   
   RETURN NEW;
 END;
@@ -147,25 +147,25 @@ CREATE TRIGGER on_auth_user_updated
 
 DO $$
 BEGIN
-  RAISE NOTICE ' Đã tạo trigger on_auth_user_updated';
+  RAISE NOTICE '✅ Đã tạo trigger on_auth_user_updated';
 END $$;
 
 -- ============================================
---  HOÀN THÀNH!
+-- ✅ HOÀN THÀNH!
 -- ============================================
 
 DO $$
 BEGIN
   RAISE NOTICE '';
   RAISE NOTICE '========================================';
-  RAISE NOTICE ' ĐỒNG BỘ HOÀN TẤT!';
+  RAISE NOTICE '✅ ĐỒNG BỘ HOÀN TẤT!';
   RAISE NOTICE '========================================';
   RAISE NOTICE '';
   RAISE NOTICE '📋 ĐÃ THỰC HIỆN:';
-  RAISE NOTICE '   Sync tất cả users từ auth.users → public.users';
-  RAISE NOTICE '   Tạo trigger tự động cho user mới';
-  RAISE NOTICE '   Tạo trigger tự động cập nhật user';
-  RAISE NOTICE '   Admin (role_id = 1) login được cả App và Web';
+  RAISE NOTICE '  ✅ Sync tất cả users từ auth.users → public.users';
+  RAISE NOTICE '  ✅ Tạo trigger tự động cho user mới';
+  RAISE NOTICE '  ✅ Tạo trigger tự động cập nhật user';
+  RAISE NOTICE '  ✅ Admin (role_id = 1) login được cả App và Web';
   RAISE NOTICE '';
   RAISE NOTICE '🔄 CÁCH HOẠT ĐỘNG:';
   RAISE NOTICE '  1. User đăng ký/login qua auth.users';
@@ -173,8 +173,8 @@ BEGIN
   RAISE NOTICE '  3. auth.users.id = public.users.id (cùng UUID)';
   RAISE NOTICE '';
   RAISE NOTICE '🔐 ADMIN LOGIN:';
-  RAISE NOTICE '   Admin (role_id = 1) login App: OK';
-  RAISE NOTICE '   Admin (role_id = 1) login Web: OK';
+  RAISE NOTICE '  ✅ Admin (role_id = 1) login App: OK';
+  RAISE NOTICE '  ✅ Admin (role_id = 1) login Web: OK';
   RAISE NOTICE '';
   RAISE NOTICE '========================================';
 END $$;
@@ -210,7 +210,7 @@ SELECT
     ELSE '❓ Unknown'
   END as role,
   CASE 
-    WHEN is_active THEN ' Active'
+    WHEN is_active THEN '✅ Active'
     ELSE '❌ Inactive'
   END as status,
   created_at
@@ -219,7 +219,7 @@ ORDER BY created_at DESC;
 
 -- Kiểm tra triggers đã tạo
 SELECT 
-  ' ' || trigger_name as trigger,
+  '✅ ' || trigger_name as trigger,
   event_manipulation as event,
   event_object_table as on_table
 FROM information_schema.triggers

@@ -62,7 +62,7 @@ class OrderProvider extends ChangeNotifier {
     try {
       debugPrint('🔄 Loading orders from Supabase...');
       _orders = await _supabaseService.getOrders();
-      debugPrint(' Loaded ${_orders.length} orders');
+      debugPrint('✅ Loaded ${_orders.length} orders');
       
       _hasError = false;
       _errorMessage = null;
@@ -157,7 +157,7 @@ class OrderProvider extends ChangeNotifier {
         notes: notes,
       );
 
-      debugPrint(' Created order #$orderId');
+      debugPrint('✅ Created order #$orderId');
       
       // Refresh danh sách
       await _loadOrders();
@@ -176,7 +176,7 @@ class OrderProvider extends ChangeNotifier {
       
       await _supabaseService.updateOrderStatus(orderId, newStatus);
       
-      debugPrint(' Updated order #$orderId');
+      debugPrint('✅ Updated order #$orderId');
       
       // Refresh danh sách
       await _loadOrders();
@@ -193,7 +193,7 @@ class OrderProvider extends ChangeNotifier {
       
       await _supabaseService.cancelOrder(orderId);
       
-      debugPrint(' Cancelled order #$orderId');
+      debugPrint('✅ Cancelled order #$orderId');
       
       // Refresh danh sách
       await _loadOrders();
@@ -210,7 +210,7 @@ class OrderProvider extends ChangeNotifier {
       
       await _supabaseService.deleteOrder(orderId);
       
-      debugPrint(' Deleted order #$orderId');
+      debugPrint('✅ Deleted order #$orderId');
       
       // Refresh danh sách
       await _loadOrders();
