@@ -1,1 +1,0 @@
- E:\\Ecommerce-inventory\\lib\\l10n\\app_localizations_en.dart E:\\Ecommerce-inventory\\lib\\l10n\\app_localizations_vi.dart E:\\Ecommerce-inventory\\lib\\l10n\\app_localizations.dart:  E:\\Ecommerce-inventory\\l10n.yaml E:\\Ecommerce-inventory\\lib\\l10n\\app_en.arb E:\\Ecommerce-inventory\\lib\\l10n\\app_vi.arb
