@@ -1,27 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'config/supabase_env.dart';
 import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/inventory_provider.dart';
-import 'providers/order_provider.dart';
 import 'screens/splash_screen.dart';
 import 'utils/app_localizations.dart';
 import 'utils/app_theme.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize Supabase (Credentials từ file riêng - AN TOÀN!)
-  await Supabase.initialize(
-    url: SupabaseEnv.supabaseUrl,
-    anonKey: SupabaseEnv.supabaseAnonKey,
-  );
-
+void main() {
   runApp(const MyApp());
 }
 
@@ -36,7 +25,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => InventoryProvider()),
-        ChangeNotifierProvider(create: (_) => OrderProvider()),
       ],
       child: Consumer2<LanguageProvider, ThemeProvider>(
         builder: (context, languageProvider, themeProvider, child) {

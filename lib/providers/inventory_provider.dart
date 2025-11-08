@@ -1,29 +1,20 @@
 import 'package:flutter/material.dart';
-import '../services/supabase_service.dart';
+import '../services/temp_storage_service.dart';
 import '../models/product.dart';
-import '../models/category.dart';
-import '../models/brand.dart';
 
 class InventoryProvider extends ChangeNotifier {
-  final SupabaseService _supabaseService = SupabaseService();
+  final TempStorageService _storage = TempStorageService.instance;
   List<Product> _products = [];
-  List<Category> _categories = [];
-  List<Brand> _brands = [];
   String _searchQuery = '';
   String _selectedCategory = 'All';
   String _sortBy = 'name';
   bool _sortAscending = true;
   bool _isLoading = false;
-  bool _hasError = false;
-  String? _errorMessage;
 
   // Getters
   List<Product> get products => _getFilteredProducts();
-  List<String> get categories {
-    final List<String> categoryNames = ['All'];
-    categoryNames.addAll(_categories.map((c) => c.name).toList());
-    return categoryNames;
-  }
+  List<String> get categories =>
+      ['All', 'Electronics', 'Clothing', 'Books', 'Food', 'Other'];
   List<String> get sortOptions =>
       ['name', 'price', 'quantity', 'dateAdded', 'lastUpdated'];
   String get searchQuery => _searchQuery;
@@ -31,10 +22,6 @@ class InventoryProvider extends ChangeNotifier {
   String get sortBy => _sortBy;
   bool get sortAscending => _sortAscending;
   bool get isLoading => _isLoading;
-  bool get hasError => _hasError;
-  String? get errorMessage => _errorMessage;
-  List<Category> get categoriesList => _categories;
-  List<Brand> get brandsList => _brands;
 
   // Statistics
   int get totalProducts => _products.length;
@@ -50,41 +37,12 @@ class InventoryProvider extends ChangeNotifier {
 
   Future<void> _loadProducts() async {
     _isLoading = true;
-    _hasError = false;
-    _errorMessage = null;
     notifyListeners();
 
     try {
-      debugPrint('🔄 Starting data sync from Supabase...');
-      
-      // Load categories và brands trước
-      _categories = await _supabaseService.getCategories();
-      _brands = await _supabaseService.getBrands();
-      debugPrint('✅ Loaded ${_categories.length} categories, ${_brands.length} brands');
-      
-      // Load products từ Supabase
-      _products = await _supabaseService.getProducts();
-      debugPrint('✅ Loaded ${_products.length} products from Supabase');
-      debugPrint('🎉 SYNC COMPLETE! Categories: ${_categories.length}, Brands: ${_brands.length}, Products: ${_products.length}');
-      
-      // Reset error state nếu thành công
-      _hasError = false;
-      _errorMessage = null;
+      _products = await _storage.getAllProducts();
     } catch (e) {
-      // ❌ LỖI: Không thể tải dữ liệu từ Supabase
-      debugPrint('❌ ERROR loading from Supabase: $e');
-      _hasError = true;
-      _errorMessage = 'Không thể tải dữ liệu từ Supabase.\n\n'
-          'Vui lòng kiểm tra:\n'
-          '• Kết nối internet\n'
-          '• Cấu hình Supabase\n'
-          '• Database có dữ liệu\n\n'
-          'Lỗi: ${e.toString()}';
-      
-      // Clear data
-      _products = [];
-      _categories = [];
-      _brands = [];
+      debugPrint('Error loading products: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -163,7 +121,7 @@ class InventoryProvider extends ChangeNotifier {
   // Product CRUD operations
   Future<String> addProduct(Product product) async {
     try {
-      final id = await _supabaseService.addProduct(product);
+      final id = await _storage.saveProduct(product);
       await _loadProducts();
       return id;
     } catch (e) {
@@ -174,7 +132,7 @@ class InventoryProvider extends ChangeNotifier {
 
   Future<void> updateProduct(Product product) async {
     try {
-      await _supabaseService.updateProduct(product);
+      await _storage.saveProduct(product);
       await _loadProducts();
     } catch (e) {
       debugPrint('Error updating product: $e');
@@ -184,7 +142,7 @@ class InventoryProvider extends ChangeNotifier {
 
   Future<void> deleteProduct(String productId) async {
     try {
-      await _supabaseService.deleteProduct(productId);
+      await _storage.deleteProduct(productId);
       await _loadProducts();
     } catch (e) {
       debugPrint('Error deleting product: $e');
@@ -194,18 +152,16 @@ class InventoryProvider extends ChangeNotifier {
 
   // Statistics methods
   Future<Map<String, dynamic>> getStatistics() async {
-    return await _supabaseService.getStatistics();
+    return await _storage.getStatistics();
   }
 
   Future<List<Map<String, dynamic>>> getRevenueData({int days = 30}) async {
-    // TODO: Implement with Supabase
-    return [];
+    return await _storage.getRevenueData(days: days);
   }
 
   // Export data
   Future<Map<String, dynamic>> exportData() async {
-    // TODO: Implement with Supabase
-    return {};
+    return await _storage.exportData();
   }
 
   // Refresh data

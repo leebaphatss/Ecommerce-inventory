@@ -19,161 +19,137 @@ class ProductDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final inventoryProvider = Provider.of<InventoryProvider>(context);
 
-    // Dùng Consumer để tự động rebuild khi data thay đổi
-    return Consumer<InventoryProvider>(
-      builder: (context, inventoryProvider, child) {
-        // Lấy product MỚI NHẤT từ Provider
-        final currentProduct = inventoryProvider.products.firstWhere(
-          (p) => p.id == product.id,
-          orElse: () => product, // Fallback nếu không tìm thấy
-        );
-
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(currentProduct.name),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.edit),
-                onPressed: () => _navigateToEdit(context, currentProduct),
-                tooltip: 'Edit Product',
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () => _showDeleteDialog(
-                    context, l10n, inventoryProvider, currentProduct),
-                tooltip: 'Delete Product',
-              ),
-            ],
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(product.name),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () => _navigateToEdit(context),
+            tooltip: 'Edit Product',
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Product Image
-                _buildProductImage(context, currentProduct)
-                    .animate()
-                    .fadeIn(duration: 600.ms)
-                    .scale(
-                        begin: const Offset(0.8, 0.8),
-                        end: const Offset(1.0, 1.0)),
+          IconButton(
+            icon: const Icon(Icons.delete),
+            onPressed: () =>
+                _showDeleteDialog(context, l10n, inventoryProvider),
+            tooltip: 'Delete Product',
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Product Image
+            _buildProductImage(context)
+                .animate()
+                .fadeIn(duration: 600.ms)
+                .scale(
+                    begin: const Offset(0.8, 0.8), end: const Offset(1.0, 1.0)),
 
-                const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-                // Product Information Card
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Product Name
-                        Text(
-                          currentProduct.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
+            // Product Information Card
+            Card(
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Product Name
+                    Text(
+                      product.name,
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ).animate().fadeIn(duration: 600.ms, delay: 200.ms),
+                    ).animate().fadeIn(duration: 600.ms, delay: 200.ms),
 
-                        const SizedBox(height: 8),
+                    const SizedBox(height: 8),
 
-                        // Category Badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).primaryColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withOpacity(0.3),
-                            ),
-                          ),
-                          child: Text(
-                            currentProduct.category,
-                            style: TextStyle(
-                              color: Theme.of(context).primaryColor,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ).animate().fadeIn(duration: 600.ms, delay: 400.ms),
+                    // Category Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).primaryColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color:
+                              Theme.of(context).primaryColor.withOpacity(0.3),
+                        ),
+                      ),
+                      child: Text(
+                        product.category,
+                        style: TextStyle(
+                          color: Theme.of(context).primaryColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ).animate().fadeIn(duration: 600.ms, delay: 400.ms),
 
-                        const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-                        // Product Details Grid
-                        _buildDetailsGrid(context, currentProduct)
-                            .animate()
-                            .fadeIn(duration: 600.ms, delay: 600.ms),
+                    // Product Details Grid
+                    _buildDetailsGrid(context)
+                        .animate()
+                        .fadeIn(duration: 600.ms, delay: 600.ms),
 
-                        const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-                        // Description
-                        if (currentProduct.description.isNotEmpty)
-                          ...[
-                            Text(
-                              'Description / Mô tả',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
+                    // Description
+                    if (product.description.isNotEmpty)
+                      ...[
+                        Text(
+                          'Description / Mô tả',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceVariant
-                                    .withOpacity(0.3),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                currentProduct.description,
-                                style: Theme.of(context).textTheme.bodyLarge,
-                                maxLines: 10,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ].animate().fadeIn(duration: 600.ms, delay: 800.ms),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceVariant
+                                .withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            product.description,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ),
+                      ].animate().fadeIn(duration: 600.ms, delay: 800.ms),
 
-                        const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-                        // Date Information
-                        _buildDateInfo(context, currentProduct)
-                            .animate()
-                            .fadeIn(duration: 600.ms, delay: 1000.ms),
-                      ],
-                    ),
-                  ),
+                    // Date Information
+                    _buildDateInfo(context)
+                        .animate()
+                        .fadeIn(duration: 600.ms, delay: 1000.ms),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildProductImage(BuildContext context, Product currentProduct) {
+  Widget _buildProductImage(BuildContext context) {
     return Center(
       child: Container(
         width: 200,
@@ -190,14 +166,14 @@ class ProductDetailScreen extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: _getProductImage(context, currentProduct),
+          child: _getProductImage(context),
         ),
       ),
     );
   }
 
-  Widget _getProductImage(BuildContext context, Product currentProduct) {
-    if (currentProduct.imageUrl == null || currentProduct.imageUrl!.isEmpty) {
+  Widget _getProductImage(BuildContext context) {
+    if (product.imageUrl == null || product.imageUrl!.isEmpty) {
       return Container(
         color: Theme.of(context).colorScheme.surfaceVariant,
         child: Icon(
@@ -208,9 +184,9 @@ class ProductDetailScreen extends StatelessWidget {
       );
     }
 
-    if (currentProduct.imageUrl!.startsWith('http')) {
+    if (product.imageUrl!.startsWith('http')) {
       return Image.network(
-        currentProduct.imageUrl!,
+        product.imageUrl!,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => Container(
           color: Theme.of(context).colorScheme.surfaceVariant,
@@ -223,7 +199,7 @@ class ProductDetailScreen extends StatelessWidget {
       );
     } else {
       return Image.file(
-        File(currentProduct.imageUrl!),
+        File(product.imageUrl!),
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => Container(
           color: Theme.of(context).colorScheme.surfaceVariant,
@@ -237,7 +213,7 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildDetailsGrid(BuildContext context, Product currentProduct) {
+  Widget _buildDetailsGrid(BuildContext context) {
     return Column(
       children: [
         // Row 1: Price and Quantity
@@ -247,7 +223,7 @@ class ProductDetailScreen extends StatelessWidget {
               child: _buildDetailCard(
                 context,
                 'Price / Giá',
-                '\$${currentProduct.price.toStringAsFixed(2)}',
+                '\$${product.price.toStringAsFixed(2)}',
                 Icons.attach_money,
                 Theme.of(context).primaryColor,
               ),
@@ -257,9 +233,9 @@ class ProductDetailScreen extends StatelessWidget {
               child: _buildDetailCard(
                 context,
                 'Quantity / Số lượng',
-                '${currentProduct.quantity}',
+                '${product.quantity}',
                 Icons.inventory,
-                currentProduct.quantity <= currentProduct.minimumQuantity
+                product.quantity <= product.minimumQuantity
                     ? Theme.of(context).colorScheme.error
                     : Colors.green,
               ),
@@ -275,7 +251,7 @@ class ProductDetailScreen extends StatelessWidget {
               child: _buildDetailCard(
                 context,
                 'Product Code / Mã SP',
-                currentProduct.code,
+                product.code,
                 Icons.qr_code,
                 Colors.blue,
               ),
@@ -285,7 +261,7 @@ class ProductDetailScreen extends StatelessWidget {
               child: _buildDetailCard(
                 context,
                 'Supplier / Nhà CC',
-                currentProduct.supplier,
+                product.supplier,
                 Icons.business,
                 Colors.orange,
               ),
@@ -298,9 +274,9 @@ class ProductDetailScreen extends StatelessWidget {
         _buildDetailCard(
           context,
           'Minimum Quantity / SL tối thiểu',
-          '${currentProduct.minimumQuantity}',
+          '${product.minimumQuantity}',
           Icons.warning,
-          currentProduct.quantity <= currentProduct.minimumQuantity
+          product.quantity <= product.minimumQuantity
               ? Theme.of(context).colorScheme.error
               : Colors.grey,
         ),
@@ -342,8 +318,6 @@ class ProductDetailScreen extends StatelessWidget {
                         color: color,
                         fontWeight: FontWeight.w500,
                       ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -355,15 +329,13 @@ class ProductDetailScreen extends StatelessWidget {
                   color: color,
                   fontWeight: FontWeight.bold,
                 ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDateInfo(BuildContext context, Product currentProduct) {
+  Widget _buildDateInfo(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -394,7 +366,7 @@ class ProductDetailScreen extends StatelessWidget {
                       ),
                 ),
                 Text(
-                  _formatDate(currentProduct.dateAdded),
+                  _formatDate(product.dateAdded),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
@@ -411,7 +383,7 @@ class ProductDetailScreen extends StatelessWidget {
                       ),
                 ),
                 Text(
-                  _formatDate(currentProduct.lastUpdated),
+                  _formatDate(product.lastUpdated),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
@@ -439,10 +411,10 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
-  void _navigateToEdit(BuildContext context, Product currentProduct) {
+  void _navigateToEdit(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => AddProductScreen(product: currentProduct),
+        builder: (context) => AddProductScreen(product: product),
       ),
     );
   }
@@ -451,7 +423,6 @@ class ProductDetailScreen extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     InventoryProvider inventoryProvider,
-    Product currentProduct,
   ) {
     showDialog(
       context: context,
@@ -479,7 +450,7 @@ class ProductDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Product: ${currentProduct.name}',
+              'Product: ${product.name}',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).primaryColor,
@@ -501,7 +472,7 @@ class ProductDetailScreen extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              inventoryProvider.deleteProduct(currentProduct.id);
+              inventoryProvider.deleteProduct(product.id);
               Navigator.of(context).pop(); // Close dialog
               Navigator.of(context).pop(); // Go back to inventory
               ScaffoldMessenger.of(context).showSnackBar(
